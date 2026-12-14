@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Интерактивная схема рабочего цикла Codex. Выберите режим, чтобы проследить его от запроса до результата."
+      content="Цикл агентской разработки. Три типа навыков и шесть режимов работы на интерактивной схеме."
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex,nofollow" />
@@ -13,34 +13,30 @@
     <style>
       :root {
         color-scheme: light dark;
-        --background: #fff;
-        --foreground: #1a1c1f;
-        --border: #dce1e8;
-        --blue: #339cff;
-        --orange: #e25507;
-        --green: #00a240;
-        --purple: #924ff7;
-        --focus: #145fc2;
-        --font-size-base: 1rem;
+        --paper: light-dark(#fff, #151619);
+        --ink: light-dark(#17191f, #f3f4f6);
+        --subtle: light-dark(#575f6e, #b9becb);
+        --rule: light-dark(#e3e5ea, #34353c);
+        --wash: light-dark(#f7f8fa, #1d1f24);
+        --canvas: light-dark(#fafbfd, #111316);
+        --dot: light-dark(#e5e8ee, #25282e);
+        --wire: light-dark(#959faf, #757e90);
+        --blue: light-dark(#4879e5, #80a4fc);
+        --purple: light-dark(#9268cb, #b997ee);
+        --green: light-dark(#139571, #5cc69e);
+        --orange: light-dark(#d78123, #f0ae52);
+        --focus: light-dark(#315dd4, #95b3ff);
         font:
-          100%/1.45 system-ui,
-          -apple-system,
+          16px/1.5 Inter,
+          'Segoe UI Variable Text',
           'Segoe UI',
+          system-ui,
           sans-serif;
-        color: var(--foreground);
-        background: var(--background);
+        font-synthesis: none;
+        color: var(--ink);
+        background: var(--paper);
+        text-align: left;
         scrollbar-gutter: stable;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --background: #181818;
-          --foreground: #fafafa;
-          --border: #42454e;
-          --focus: #8ec5ff;
-          --orange: #fb6a22;
-          --green: #40c977;
-          --purple: #ad7bf9;
-        }
       }
       * {
         box-sizing: border-box;
@@ -49,243 +45,560 @@
         margin: 0;
       }
       main {
-        width: min(100% - 2rem, 61rem);
-        margin: 0 auto;
-        padding-bottom: 2rem;
+        width: min(100% - 2rem, 1000px);
+        margin-inline: auto;
+        padding-block: 1rem 2rem;
+        container: cycle / inline-size;
       }
-      h1,
-      p {
+      :is(h1, h2, p) {
         margin: 0;
-      }
-      h1 {
-        font-size: clamp(1.18rem, 3vw, 1.55rem);
-        letter-spacing: -0.03em;
-        font-weight: 650;
-      }
-      header {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        background: var(--background);
-        padding: 1rem 0 0.75rem;
-        border-bottom: 1px solid var(--border);
-      }
-      select {
-        max-width: 100%;
-        font: inherit;
-        font-weight: 500;
         color: inherit;
-        background: var(--background);
-        border-radius: 2rem;
-        padding: 0.5rem 0.95rem;
-        border: 1px solid var(--border);
-        cursor: pointer;
-        min-height: 44px;
-      }
-      select:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
-      }
-      .text-small {
-        font-size: 0.875rem;
+        font: inherit;
       }
 
-      .ac-about {
-        display: grid;
-        text-align: center;
-        color: color-mix(in srgb, var(--foreground) 75%, var(--background));
+      .cp-introduction {
+        padding: 15px clamp(6px, 2.3cqw, 24px) 0;
+      }
+      h1 {
+        font-size: clamp(24px, 4.45cqw, 36px);
+        line-height: 1.15;
+        font-weight: 680;
+        letter-spacing: -0.044em;
         text-wrap: balance;
       }
-      .ac-about p {
-        grid-area: 1 / 1;
-        visibility: hidden;
+      p {
+        color: var(--subtle);
+        text-wrap: pretty;
+        letter-spacing: -0.006em;
       }
-      .ac-about p.chosen {
-        visibility: visible;
+      .cp-intro {
+        font-size: 15px;
+        line-height: 1.55;
+        margin-top: 10px;
       }
-      .ac-surface [data-route] {
-        transition: opacity 0.17s ease;
-      }
-      .ac-surface .muted {
-        opacity: 0.35;
-      }
-      .ac-surface a {
-        cursor: pointer;
-        scroll-margin-top: 9rem;
-      }
-      .ac-surface a:is(:hover, :focus-visible),
-      .ac-surface a[aria-current='true'] {
-        opacity: 1;
-      }
-      .ac-surface a:is(:hover, :focus-visible) rect,
-      .ac-surface a[aria-current='true'] rect {
-        stroke: var(--focus);
-        stroke-width: 2.5px;
-      }
-      .ac-surface a:focus-visible {
-        outline: none;
-      }
-      #agent-cycle path.selected.ac-line {
-        stroke: var(--focus);
-        stroke-width: 2;
-      }
-      #agent-cycle path.selected.ac-line[marker-end] {
-        marker-end: url(#ac-arrow-focus);
-      }
-      .ac-bottom {
-        border-top: 1px solid var(--border);
-        padding-top: 1rem;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .ac-surface [data-route] {
-          transition: none;
-        }
-      }
-      @media (max-width: 32rem) {
-        header {
-          padding: 0.5rem 0;
-        }
-        select {
-          width: 100%;
-        }
-      }
-      #agent-cycle {
+      .cp-cards {
         display: grid;
-        gap: calc(var(--font-size-base) * 0.75);
-        min-width: 0;
-        container-type: inline-size;
+        grid-template-columns: 0.92fr 1fr 1.12fr;
+        margin-top: 24px;
+        padding: 18px 0;
+        background: var(--wash);
+        border-radius: 12px;
       }
-      #agent-cycle header {
+      .cp-skill {
+        padding-inline: clamp(14px, 2.3cqw, 24px);
+      }
+      .cp-skill + .cp-skill {
+        border-inline-start: 1px solid var(--rule);
+      }
+      .cp-skill h2 {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
-        gap: calc(var(--font-size-base) * 0.5);
+        gap: 9px;
+        font-size: 15px;
+        line-height: 1.35;
+        font-weight: 630;
+        letter-spacing: -0.02em;
       }
-      #agent-cycle .ac-surface {
-        min-width: 0;
+      .cp-symbol {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        color: var(--focus);
+      }
+      .cp-symbol svg {
         width: 100%;
+        height: 100%;
+        stroke-width: 1.8;
       }
-      #agent-cycle svg {
+
+      .cp-skill p {
+        margin-top: 7px;
+        font-size: 14px;
+        line-height: 1.48;
+      }
+      .cp-video {
+        margin-top: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .cp-workspace {
+        margin-top: 26px;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        background: var(--paper);
+        overflow: clip;
+      }
+      .cp-strip {
+        display: flex;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--paper);
+        padding: 0 10px;
+        box-shadow: inset 0 -1px var(--rule);
+      }
+      .cp-strip button {
+        display: inline-flex;
+        flex: 1 0 auto;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 550;
+        line-height: 1.2;
+        letter-spacing: -0.012em;
+        color: var(--subtle);
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        cursor: pointer;
+        padding: 0 8px;
+        min-width: 0;
+        min-height: 54px;
+        white-space: nowrap;
+        transition:
+          color 0.16s,
+          background-color 0.16s;
+      }
+      .cp-strip svg {
+        width: 16px;
+        height: 16px;
+        stroke-width: 1.8;
+        flex: none;
+      }
+
+      .cp-strip button:hover {
+        background: var(--wash);
+        color: var(--ink);
+      }
+      .cp-strip button[aria-pressed='true'] {
+        color: var(--focus);
+      }
+      .cp-strip button:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: -4px;
+        border-radius: 9px;
+      }
+      .cp-strip::after {
+        content: '';
+        position: absolute;
+        inset: auto auto 0 0;
+        width: var(--bar-width, 0px);
+        height: 2px;
+        border-radius: 2px 2px 0 0;
+        background: var(--focus);
+        pointer-events: none;
+        transform: translateX(var(--bar-x, 0px));
+      }
+      .cp-strip.moving::after {
+        transition:
+          transform 0.23s cubic-bezier(0.2, 0.75, 0.2, 1),
+          width 0.23s cubic-bezier(0.2, 0.75, 0.2, 1);
+      }
+      .ac-board {
+        background-color: var(--canvas);
+        background-image: radial-gradient(var(--dot) 0.75px, transparent 1px);
+        background-size: 18px 18px;
+        background-position: center top;
+        padding: 19px clamp(3px, 1.55cqw, 16px) 24px;
+      }
+      .ac-key {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px 20px;
+        margin: 0 auto 21px;
+      }
+      .ac-key span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--subtle);
+        font-size: 12.5px;
+        font-weight: 500;
+      }
+      .ac-key span:before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--tone);
+      }
+      .ac-surface {
+        width: 100%;
+        min-width: 0;
+      }
+      .ac-surface svg {
         display: block;
         width: 100%;
         overflow: visible;
+        font-size: 15px;
       }
-      #agent-cycle .ac-title {
-        font-weight: 600;
-        fill: var(--foreground);
+      .ac-small {
+        font-size: 13.5px;
+        font-weight: 400;
       }
-      #agent-cycle .ac-note {
-        fill: color-mix(in srgb, var(--foreground) 79%, var(--background));
+      .ac-title {
+        font-weight: 625;
+        letter-spacing: -0.015em;
+        fill: var(--ink);
       }
-      #agent-cycle .ac-line {
-        stroke: color-mix(in srgb, var(--foreground) 54%, var(--background));
+      .ac-note {
+        fill: color-mix(in srgb, var(--subtle) 82%, var(--ink));
       }
-      #agent-cycle .ac-return {
-        stroke: color-mix(in srgb, var(--orange) 80%, var(--foreground));
+      .ac-line {
+        stroke: var(--wire);
       }
-      #agent-cycle .ac-label {
+      .ac-return {
+        stroke: var(--orange);
+      }
+      .ac-label {
+        fill: var(--subtle);
+        stroke: var(--canvas);
+        stroke-width: 5px;
         paint-order: stroke;
-        stroke: var(--background);
-        stroke-width: 4;
         stroke-linejoin: round;
-        fill: var(--foreground);
       }
-      #agent-cycle .ac-key {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.35em 1.1em;
-        justify-content: center;
+      .ac-surface :is(path, text, rect) {
+        transition:
+          opacity 0.2s ease,
+          fill 0.2s,
+          stroke 0.18s,
+          stroke-width 0.18s;
       }
-      #agent-cycle .ac-key span {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4em;
+      .ac-surface :is(path, text).muted {
+        opacity: 0.35;
       }
-      #agent-cycle .ac-key span::before {
-        content: '';
-        display: inline-block;
-        width: 0.7em;
-        height: 0.7em;
-        border-radius: 50%;
-        background: color-mix(in srgb, var(--tone) 75%, var(--background));
+      .ac-surface .muted:not(a:is(:hover, :focus-visible)) text {
+        opacity: 0.44;
       }
-      #agent-cycle .ac-bottom {
-        display: grid;
-        gap: 0.3em;
-        text-align: center;
-        text-wrap: balance;
+      .ac-surface .muted:not(a:is(:hover, :focus-visible)) rect {
+        fill: color-mix(in srgb, var(--canvas) 65%, var(--paper));
+        stroke: var(--rule);
       }
-      @container (max-width:495px) {
-        #agent-cycle header {
-          display: grid;
+      .ac-surface a {
+        scroll-margin-top: 10rem;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .ac-surface a:is(:hover, :focus-visible, [aria-current='true']) rect {
+        stroke: var(--focus);
+        stroke-width: 1.8px;
+      }
+      path.selected.ac-line {
+        stroke: var(--focus);
+        stroke-width: 1.8;
+      }
+      path.selected.ac-line[marker-end] {
+        marker-end: url(#ac-arrow-focus);
+      }
+      @container cycle (max-width: 900px) {
+        .cp-strip button {
+          font-size: 13px;
+          padding-inline: 5px;
+          gap: 5px;
         }
-        #agent-cycle .ac-key {
-          justify-content: flex-start;
+      }
+      @container cycle (min-width: 681px) and (max-width: 817px) {
+        .cp-strip svg {
+          display: none;
+        }
+      }
+      @container cycle (max-width: 680px) {
+        .cp-introduction {
+          padding-top: 6px;
+        }
+        .cp-intro {
+          font-size: 14px;
+          margin-top: 8px;
+        }
+        .cp-cards {
+          grid-template-columns: 1fr;
+          padding: 2px 14px;
+          margin-top: 16px;
+        }
+        .cp-skill {
+          padding: 11px 0;
+        }
+        .cp-skill + .cp-skill {
+          border-inline-start: 0;
+          border-top: 1px solid var(--rule);
+        }
+        .cp-skill p {
+          font-size: 13.5px;
+          margin: 3px 0 0 27px;
+        }
+        .cp-video {
+          font-size: 13.5px;
+        }
+        .cp-workspace {
+          margin-top: 18px;
+        }
+        .cp-strip {
+          display: grid;
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          gap: 2px;
+          padding: 6px;
+        }
+        .cp-strip button {
+          grid-column: span 3;
+          min-height: 44px;
+          border-radius: 7px;
+          gap: 7px;
+        }
+        .cp-strip button:nth-child(-n + 3) {
+          grid-column: span 2;
+        }
+        .cp-strip button[aria-pressed='true'] {
+          background: color-mix(in srgb, var(--focus) 10%, var(--paper));
+        }
+        .cp-strip::after {
+          display: none;
+        }
+      }
+      @container cycle (max-width: 480px) {
+        .ac-key {
+          display: grid;
+          grid-template-columns: auto auto;
+          gap: 6px 20px;
+          margin-bottom: 16px;
+        }
+        .ac-key span {
+          font-size: 12px;
+        }
+        .ac-board {
+          padding: 14px 2px 18px;
+        }
+      }
+      @container cycle (max-width: 345px) {
+        .cp-strip svg {
+          display: none;
+        }
+        .cp-strip button {
+          font-size: 12.5px;
+          padding-inline: 1px;
+        }
+      }
+      @media (max-height: 550px) {
+        .cp-strip {
+          position: relative;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ac-surface :is(path, text, rect),
+        .cp-strip button,
+        .cp-strip.moving::after {
+          transition: none;
         }
       }
     </style>
   </head>
   <body>
     <main id="agent-cycle">
-      <header>
+      <header class="cp-introduction">
         <h1>Цикл агентской разработки</h1>
-        <div>
-          <select class="form-select" aria-label="Показать маршрут задачи">
-            <option value="all">Все 6 режимов</option>
-            <option value="answer">Ответ</option>
-            <option value="diagnosis">Диагностика</option>
-            <option value="fix">Быстрый фикс</option>
-            <option value="develop">Разработка</option>
-            <option value="large">Большая задача</option>
-            <option value="publish">Публикация</option>
-          </select>
+        <p class="cp-intro">
+          Агент оценивает задачу и риски, выбирает один из шести режимов и подключает нужные навыки.
+        </p>
+        <div class="cp-cards" role="group" aria-label="Три типа навыков">
+          <div class="cp-skill">
+            <h2>
+              <span class="cp-symbol" aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                  <path d="M2 12h20" /></svg></span
+              >Глобальные
+            </h2>
+            <p>Действуют во всех проектах и задачах.</p>
+          </div>
+          <div class="cp-skill">
+            <h2>
+              <span class="cp-symbol" aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M10 10.5 8 13l2 2.5" />
+                  <path d="m14 10.5 2 2.5-2 2.5" />
+                  <path
+                    d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"
+                  /></svg></span
+              >Проектные
+            </h2>
+            <p>Учитывают правила проекта, модуля или участка кода.</p>
+          </div>
+          <div class="cp-skill">
+            <h2>
+              <span class="cp-symbol" aria-hidden="true"
+                ><svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="8" height="8" x="3" y="3" rx="2" />
+                  <path d="M7 11v4a2 2 0 0 0 2 2h4" />
+                  <rect width="8" height="8" x="13" y="13" rx="2" /></svg></span
+              >Ситуативные
+            </h2>
+            <p>Могут сочетать общие и проектные правила. Агент подключает их сам.</p>
+          </div>
         </div>
+        <p class="cp-video">В конце агент может предложить видеоразбор с озвучкой и краткой сводкой.</p>
       </header>
-      <div class="ac-about text-small" aria-live="polite">
-        <p data-example="all" class="chosen">
-          Выбери режим в списке или нажми на его блок. Остальные ветки останутся на схеме.
-        </p>
-        <p data-example="answer">«Как работает Vite Proxy?» · Объяснение без изменения файлов.</p>
-        <p data-example="diagnosis">«Почему не сохраняется цвет?» · Проверка причин и вывод без правок.</p>
-        <p data-example="fix">«Исправь отступ на экране входа» · Минимальная правка и целевая проверка.</p>
-        <p data-example="develop">
-          «Покажи колонку после сохранения» · Краткий план, реализация и проверки по риску.
-        </p>
-        <p data-example="large">
-          «Перенеси настройки всех таблиц» · Спецификация, согласование и четыре независимые проверки.
-        </p>
-        <p data-example="publish">
-          «Запушь готовые коммиты по частям» · Сверка состава и подтверждение каждой отправки.
-        </p>
+      <div class="cp-workspace">
+        <div class="cp-strip" role="group" aria-label="Режим работы">
+          <button type="button" data-mode="all" aria-pressed="true">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect width="7" height="7" x="3" y="3" rx="1" />
+              <rect width="7" height="7" x="14" y="3" rx="1" />
+              <rect width="7" height="7" x="14" y="14" rx="1" />
+              <rect width="7" height="7" x="3" y="14" rx="1" /></svg
+            >Все
+          </button>
+          <button type="button" data-mode="answer" aria-pressed="false">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"
+              /></svg
+            >Ответ
+          </button>
+          <button type="button" data-mode="diagnosis" aria-pressed="false">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m21 21-4.34-4.34" />
+              <circle cx="11" cy="11" r="8" /></svg
+            >Диагностика
+          </button>
+          <button type="button" data-mode="fix" aria-pressed="false">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"
+              /></svg
+            >Быстрый фикс
+          </button>
+          <button type="button" data-mode="develop" aria-pressed="false">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m18 16 4-4-4-4" />
+              <path d="m6 8-4 4 4 4" />
+              <path d="m14.5 4-5 16" /></svg
+            >Разработка
+          </button>
+          <button type="button" data-mode="large" aria-pressed="false">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+              />
+              <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+              <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg
+            >Большая задача
+          </button>
+          <button type="button" data-mode="publish" aria-pressed="false">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3v12" />
+              <path d="m17 8-5-5-5 5" />
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg
+            >Публикация
+          </button>
+        </div>
+        <div class="ac-board">
+          <div class="ac-key">
+            <span style="--tone: var(--blue)">Этап</span>
+            <span style="--tone: var(--purple)">По ситуации</span>
+            <span style="--tone: var(--orange)">Решение или возврат</span>
+            <span style="--tone: var(--green)">Итог</span>
+          </div>
+          <noscript>Для интерактивной схемы включи JavaScript в браузере.</noscript>
+          <div class="ac-surface"></div>
+        </div>
       </div>
-      <div class="ac-key text-small">
-        <span style="--tone: var(--blue)">Этап работы</span>
-        <span style="--tone: var(--purple)">По ситуации</span>
-        <span style="--tone: var(--orange)">Решение или возврат</span>
-        <span style="--tone: var(--green)">Итог ветки</span>
-      </div>
-      <noscript>Для интерактивной схемы включи JavaScript в браузере.</noscript>
-      <div class="ac-surface"></div>
-      <footer class="ac-bottom text-small">
-        <p>Полный SDD применяется для больших задач или по прямой просьбе. Коммит и пуш — по поручению.</p>
-        <p>Автозапуск ревью через Stop отключён. ★ video-creator — способ генерации пока не выбран.</p>
-      </footer>
     </main>
     <script>
       (() => {
         const root = document.getElementById('agent-cycle');
-        const host = root.querySelector('.ac-surface'),
-          pick = root.querySelector('select');
+        const host = root.querySelector('.ac-surface');
+        const strip = root.querySelector('.cp-strip');
+        const buttons = [...root.querySelectorAll('button[data-mode]')];
+        const modes = buttons.map((btn) => btn.dataset.mode);
         const ns = 'http://www.w3.org/2000/svg';
-        const modes = Array.from(pick.options, (option) => option.value);
         const edits = 'fix develop large';
+        function positionBar() {
+          const active = strip.querySelector('[aria-pressed="true"]');
+          strip.style.setProperty('--bar-x', active.offsetLeft + 5 + 'px');
+          strip.style.setProperty('--bar-width', active.offsetWidth - 10 + 'px');
+        }
         function applyMode() {
-          const mode = modes.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'all';
-          pick.value = mode;
-          root
-            .querySelectorAll('[data-example]')
-            .forEach((p) => p.classList.toggle('chosen', p.dataset.example === mode));
+          const hash = location.hash.slice(1);
+          const mode = modes.includes(hash) ? hash : 'all';
+          buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode)));
+          positionBar();
           host.querySelectorAll('[data-route]').forEach((node) => {
             const active = node.dataset.route.split(' ').includes(mode);
             node.classList.toggle('muted', mode !== 'all' && !active);
@@ -320,8 +633,8 @@
           element(surface, 'title', { id: 'cycle-heading' }, 'Цикл агентской разработки');
           const description = element(surface, 'desc', { id: 'cycle-description' });
           const defs = element(surface, 'defs');
-          const stroke = 'color-mix(in srgb,var(--foreground) 54%,var(--background))';
-          const back = 'color-mix(in srgb,var(--orange) 80%,var(--foreground))';
+          const stroke = 'var(--wire)';
+          const back = 'var(--orange)';
           for (const [key, color] of [
             ['main', stroke],
             ['return', back],
@@ -366,7 +679,7 @@
             headStep = unit * 1.34;
           const metric = (w, title, body) => {
             const heads = wrap(title, w - 18, 'ac-title');
-            const notes = wrap(body, w - 18, 'text-small ac-note');
+            const notes = wrap(body, w - 18, 'ac-small ac-note');
             return {
               heads,
               notes,
@@ -384,11 +697,11 @@
               group.setAttribute('aria-label', 'Выделить режим «' + title + '»');
             }
             const base = tone === 'base';
-            const color = base ? 'var(--border)' : 'var(--' + tone + ')';
-            const fill = base ? 'var(--background)' : 'color-mix(in srgb,' + color + ' 9%,var(--background))';
+            const color = base ? 'var(--rule)' : 'var(--' + tone + ')';
+            const fill = base ? 'var(--paper)' : 'color-mix(in srgb,' + color + ' 6%,var(--paper))';
             const line = base
-              ? 'color-mix(in srgb,var(--foreground) 20%,var(--background))'
-              : 'color-mix(in srgb,' + color + ' 42%,var(--background))';
+              ? 'color-mix(in srgb,var(--ink) 17%,var(--paper))'
+              : 'color-mix(in srgb,' + color + ' 33%,var(--paper))';
             element(group, 'rect', {
               x,
               y,
@@ -397,7 +710,7 @@
               rx: 10,
               fill,
               stroke: line,
-              'stroke-width': tone === 'orange' ? 1.45 : 1.1,
+              'stroke-width': 1.1,
             });
             let baseline = cy - (height - 17) / 2 + headStep * 0.75;
             for (const line of heads) {
@@ -406,12 +719,7 @@
             }
             baseline += 1.2;
             for (const line of notes) {
-              element(
-                group,
-                'text',
-                { x: cx, y: baseline, 'text-anchor': 'middle', class: 'text-small ac-note' },
-                line,
-              );
+              element(group, 'text', { x: cx, y: baseline, 'text-anchor': 'middle', class: 'ac-small ac-note' }, line);
               baseline += bodyStep;
             }
             narration.push([title, ...[].concat(body)].join('. '));
@@ -423,19 +731,14 @@
               'data-route': scope,
               class: isReturn ? 'ac-return' : 'ac-line',
               fill: 'none',
-              'stroke-width': 1.35,
+              'stroke-width': 1.25,
               'stroke-linejoin': 'round',
               'stroke-linecap': 'round',
             });
             if (arrow) path.setAttribute('marker-end', 'url(#ac-arrow-' + (isReturn ? 'return' : 'main') + ')');
           }
           function tag(x, y, t, side = 'start') {
-            element(
-              labels,
-              'text',
-              { x, y, 'data-route': route, class: 'ac-label text-small', 'text-anchor': side },
-              t,
-            );
+            element(labels, 'text', { x, y, 'data-route': route, class: 'ac-label ac-small', 'text-anchor': side }, t);
           }
           function down(a, b) {
             if (a.cx === b.cx) line('M' + a.cx + ' ' + a.b + ' V' + (b.y - 1));
@@ -456,14 +759,7 @@
           let prev = null,
             seq = 0;
           function main(title, body, tone = 'base', before = gap, number = true) {
-            const node = box(
-              left,
-              prev ? prev.b + before : 2,
-              core,
-              (number ? ++seq + '. ' : '') + title,
-              body,
-              tone,
-            );
+            const node = box(left, prev ? prev.b + before : 2, core, (number ? ++seq + '. ' : '') + title, body, tone);
             if (prev) down(prev, node);
             prev = node;
             return node;
@@ -522,16 +818,7 @@
             const l = side === 'L',
               x = l ? offset : width - offset;
             line(
-              'M' +
-                (l ? from.x : from.r) +
-                ' ' +
-                from.cy +
-                ' H' +
-                x +
-                ' V' +
-                to.cy +
-                ' H' +
-                (l ? to.x - 1 : to.r + 1),
+              'M' + (l ? from.x : from.r) + ' ' + from.cy + ' H' + x + ' V' + to.cy + ' H' + (l ? to.x - 1 : to.r + 1),
               true,
             );
           }
@@ -618,12 +905,7 @@
                 ['Несколько этапов, миграция, риск потери данных, смена прав или несовместимый API.'],
                 'blue',
               ],
-              [
-                'develop',
-                'Разработка',
-                ['Краткий план и реализация.', 'Проверки по риску без полного SDD.'],
-                'green',
-              ],
+              ['develop', 'Разработка', ['Краткий план и реализация.', 'Проверки по риску без полного SDD.'], 'green'],
             ],
             1,
           );
@@ -634,10 +916,7 @@
             'blue',
             gap,
           );
-          const plan = main('План со схемой', [
-            'Модули, поток данных, риски и проверки.',
-            'Уточняю открытые решения.',
-          ]);
+          const plan = main('План со схемой', ['Модули, поток данных, риски и проверки.', 'Уточняю открытые решения.']);
           if (!small) {
             beside(plan, 'L', 'По ситуации', [
               'Требования',
@@ -658,7 +937,7 @@
           const approve = main('Твоё явное согласие', 'До одобрения плана код не меняю.', 'orange');
           const work = main('Реализация и проверки', [
             'Работаю в рамках согласованного плана.',
-            'Тесты, типы, сборка и браузер — по риску.',
+            'Выбираю тесты и другие проверки с учётом рисков.',
           ]);
           if (!small) {
             beside(
@@ -715,15 +994,73 @@
           description.textContent = narration.join('. ');
           applyMode();
         }
-        pick.addEventListener('change', () => {
-          location.hash = pick.value;
+        buttons.forEach((btn) =>
+          btn.addEventListener('click', () => {
+            location.hash = btn.dataset.mode;
+          }),
+        );
+        strip.addEventListener('keydown', (event) => {
+          const i = buttons.indexOf(event.target);
+          if (i === -1 || event.altKey || event.ctrlKey || event.metaKey) return;
+          const last = buttons.length - 1;
+          const keys = { ArrowLeft: i === 0 ? last : i - 1, ArrowRight: i === last ? 0 : i + 1, Home: 0, End: last };
+          const next = buttons[keys[event.key]];
+          if (!next) return;
+          event.preventDefault();
+          next.focus({ preventScroll: true });
+          next.click();
         });
-        window.addEventListener('hashchange', applyMode);
+        window.addEventListener('hashchange', () => {
+          strip.classList.add('moving');
+          applyMode();
+        });
         new ResizeObserver(() => {
-          if (Math.floor(host.getBoundingClientRect().width) !== lastWidth) draw();
+          if (Math.floor(host.getBoundingClientRect().width) !== lastWidth) {
+            strip.classList.remove('moving');
+            draw();
+          }
         }).observe(host);
         document.fonts.ready.then(draw);
       })();
     </script>
+    <!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+The MIT License (MIT) (Lucide icons derived from Feather)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
   </body>
 </html>
