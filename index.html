@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Интерактивная схема рабочего цикла Codex. Выберите режим, чтобы проследить его от запроса до результата."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Цикл агентской разработки</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #fff;
+        --foreground: #1a1c1f;
+        --border: #dce1e8;
+        --blue: #339cff;
+        --orange: #e25507;
+        --green: #00a240;
+        --purple: #924ff7;
+        --focus: #145fc2;
+        --font-size-base: 1rem;
+        font:
+          100%/1.45 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        color: var(--foreground);
+        background: var(--background);
+        scrollbar-gutter: stable;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #181818;
+          --foreground: #fafafa;
+          --border: #42454e;
+          --focus: #8ec5ff;
+          --orange: #fb6a22;
+          --green: #40c977;
+          --purple: #ad7bf9;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        width: min(100% - 2rem, 61rem);
+        margin: 0 auto;
+        padding-bottom: 2rem;
+      }
+      h1,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.18rem, 3vw, 1.55rem);
+        letter-spacing: -0.03em;
+        font-weight: 650;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--background);
+        padding: 1rem 0 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+      select {
+        max-width: 100%;
+        font: inherit;
+        font-weight: 500;
+        color: inherit;
+        background: var(--background);
+        border-radius: 2rem;
+        padding: 0.5rem 0.95rem;
+        border: 1px solid var(--border);
+        cursor: pointer;
+        min-height: 44px;
+      }
+      select:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .text-small {
+        font-size: 0.875rem;
+      }
+
+      .ac-about {
+        display: grid;
+        text-align: center;
+        color: color-mix(in srgb, var(--foreground) 75%, var(--background));
+        text-wrap: balance;
+      }
+      .ac-about p {
+        grid-area: 1 / 1;
+        visibility: hidden;
+      }
+      .ac-about p.chosen {
+        visibility: visible;
+      }
+      .ac-surface [data-route] {
+        transition: opacity 0.17s ease;
+      }
+      .ac-surface .muted {
+        opacity: 0.35;
+      }
+      .ac-surface a {
+        cursor: pointer;
+        scroll-margin-top: 9rem;
+      }
+      .ac-surface a:is(:hover, :focus-visible),
+      .ac-surface a[aria-current='true'] {
+        opacity: 1;
+      }
+      .ac-surface a:is(:hover, :focus-visible) rect,
+      .ac-surface a[aria-current='true'] rect {
+        stroke: var(--focus);
+        stroke-width: 2.5px;
+      }
+      .ac-surface a:focus-visible {
+        outline: none;
+      }
+      #agent-cycle path.selected.ac-line {
+        stroke: var(--focus);
+        stroke-width: 2;
+      }
+      #agent-cycle path.selected.ac-line[marker-end] {
+        marker-end: url(#ac-arrow-focus);
+      }
+      .ac-bottom {
+        border-top: 1px solid var(--border);
+        padding-top: 1rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ac-surface [data-route] {
+          transition: none;
+        }
+      }
+      @media (max-width: 32rem) {
+        header {
+          padding: 0.5rem 0;
+        }
+        select {
+          width: 100%;
+        }
+      }
+      #agent-cycle {
+        display: grid;
+        gap: calc(var(--font-size-base) * 0.75);
+        min-width: 0;
+        container-type: inline-size;
+      }
+      #agent-cycle header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: calc(var(--font-size-base) * 0.5);
+      }
+      #agent-cycle .ac-surface {
+        min-width: 0;
+        width: 100%;
+      }
+      #agent-cycle svg {
+        display: block;
+        width: 100%;
+        overflow: visible;
+      }
+      #agent-cycle .ac-title {
+        font-weight: 600;
+        fill: var(--foreground);
+      }
+      #agent-cycle .ac-note {
+        fill: color-mix(in srgb, var(--foreground) 79%, var(--background));
+      }
+      #agent-cycle .ac-line {
+        stroke: color-mix(in srgb, var(--foreground) 54%, var(--background));
+      }
+      #agent-cycle .ac-return {
+        stroke: color-mix(in srgb, var(--orange) 80%, var(--foreground));
+      }
+      #agent-cycle .ac-label {
+        paint-order: stroke;
+        stroke: var(--background);
+        stroke-width: 4;
+        stroke-linejoin: round;
+        fill: var(--foreground);
+      }
+      #agent-cycle .ac-key {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35em 1.1em;
+        justify-content: center;
+      }
+      #agent-cycle .ac-key span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+      }
+      #agent-cycle .ac-key span::before {
+        content: '';
+        display: inline-block;
+        width: 0.7em;
+        height: 0.7em;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--tone) 75%, var(--background));
+      }
+      #agent-cycle .ac-bottom {
+        display: grid;
+        gap: 0.3em;
+        text-align: center;
+        text-wrap: balance;
+      }
+      @container (max-width:495px) {
+        #agent-cycle header {
+          display: grid;
+        }
+        #agent-cycle .ac-key {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="agent-cycle">
+      <header>
+        <h1>Цикл агентской разработки</h1>
+        <div>
+          <select class="form-select" aria-label="Показать маршрут задачи">
+            <option value="all">Все 6 режимов</option>
+            <option value="answer">Ответ</option>
+            <option value="diagnosis">Диагностика</option>
+            <option value="fix">Быстрый фикс</option>
+            <option value="develop">Разработка</option>
+            <option value="large">Большая задача</option>
+            <option value="publish">Публикация</option>
+          </select>
+        </div>
+      </header>
+      <div class="ac-about text-small" aria-live="polite">
+        <p data-example="all" class="chosen">
+          Выбери режим в списке или нажми на его блок. Остальные ветки останутся на схеме.
+        </p>
+        <p data-example="answer">«Как работает Vite Proxy?» · Объяснение без изменения файлов.</p>
+        <p data-example="diagnosis">«Почему не сохраняется цвет?» · Проверка причин и вывод без правок.</p>
+        <p data-example="fix">«Исправь отступ на экране входа» · Минимальная правка и целевая проверка.</p>
+        <p data-example="develop">
+          «Покажи колонку после сохранения» · Краткий план, реализация и проверки по риску.
+        </p>
+        <p data-example="large">
+          «Перенеси настройки всех таблиц» · Спецификация, согласование и четыре независимые проверки.
+        </p>
+        <p data-example="publish">
+          «Запушь готовые коммиты по частям» · Сверка состава и подтверждение каждой отправки.
+        </p>
+      </div>
+      <div class="ac-key text-small">
+        <span style="--tone: var(--blue)">Этап работы</span>
+        <span style="--tone: var(--purple)">По ситуации</span>
+        <span style="--tone: var(--orange)">Решение или возврат</span>
+        <span style="--tone: var(--green)">Итог ветки</span>
+      </div>
+      <noscript>Для интерактивной схемы включи JavaScript в браузере.</noscript>
+      <div class="ac-surface"></div>
+      <footer class="ac-bottom text-small">
+        <p>Полный SDD применяется для больших задач или по прямой просьбе. Коммит и пуш — по поручению.</p>
+        <p>Автозапуск ревью через Stop отключён. ★ video-creator — способ генерации пока не выбран.</p>
+      </footer>
+    </main>
+    <script>
+      (() => {
+        const root = document.getElementById('agent-cycle');
+        const host = root.querySelector('.ac-surface'),
+          pick = root.querySelector('select');
+        const ns = 'http://www.w3.org/2000/svg';
+        const modes = Array.from(pick.options, (option) => option.value);
+        const edits = 'fix develop large';
+        function applyMode() {
+          const mode = modes.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'all';
+          pick.value = mode;
+          root
+            .querySelectorAll('[data-example]')
+            .forEach((p) => p.classList.toggle('chosen', p.dataset.example === mode));
+          host.querySelectorAll('[data-route]').forEach((node) => {
+            const active = node.dataset.route.split(' ').includes(mode);
+            node.classList.toggle('muted', mode !== 'all' && !active);
+            node.classList.toggle('selected', mode !== 'all' && active);
+            if (node.matches('a')) node.setAttribute('aria-current', String(node.dataset.route === mode));
+          });
+        }
+        function element(parent, tag, attrs = {}, text) {
+          const el = document.createElementNS(ns, tag);
+          Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+          if (text !== undefined) el.textContent = text;
+          parent.append(el);
+          return el;
+        }
+        let lastWidth = 0;
+        function draw() {
+          const width = Math.floor(host.getBoundingClientRect().width);
+          if (width < 1) return;
+          lastWidth = width;
+          const unit = parseFloat(getComputedStyle(root).fontSize);
+          const small = width < unit * 39;
+          const mid = Math.round(width / 2);
+          const core = small ? width - 42 : Math.round(width * 0.48);
+          const margin = small ? 20 : Math.round(width * 0.027);
+          const left = mid - core / 2,
+            right = mid + core / 2;
+          const sw = left - 35,
+            gap = 22;
+          const surface = document.createElementNS(ns, 'svg');
+          surface.setAttribute('role', 'group');
+          surface.setAttribute('aria-labelledby', 'cycle-heading cycle-description');
+          element(surface, 'title', { id: 'cycle-heading' }, 'Цикл агентской разработки');
+          const description = element(surface, 'desc', { id: 'cycle-description' });
+          const defs = element(surface, 'defs');
+          const stroke = 'color-mix(in srgb,var(--foreground) 54%,var(--background))';
+          const back = 'color-mix(in srgb,var(--orange) 80%,var(--foreground))';
+          for (const [key, color] of [
+            ['main', stroke],
+            ['return', back],
+            ['focus', 'var(--focus)'],
+          ]) {
+            const marker = element(defs, 'marker', {
+              id: 'ac-arrow-' + key,
+              markerWidth: 8,
+              markerHeight: 8,
+              refX: 7,
+              refY: 4,
+              orient: 'auto',
+              markerUnits: 'userSpaceOnUse',
+            });
+            element(marker, 'path', { d: 'M0 0 L8 4 L0 8 Z', fill: color });
+          }
+          const edges = element(surface, 'g'),
+            blocks = element(surface, 'g'),
+            labels = element(surface, 'g');
+          host.replaceChildren(surface);
+          const sample = element(surface, 'text', { visibility: 'hidden' });
+          const narration = [];
+          let route = modes.slice(1).join(' ');
+          function wrap(content, max, cls) {
+            sample.setAttribute('class', cls);
+            const result = [];
+            for (const part of [].concat(content)) {
+              let line = '';
+              for (const word of part.split(' ')) {
+                const candidate = line ? line + ' ' + word : word;
+                sample.textContent = candidate;
+                if (line && sample.getComputedTextLength() > max) {
+                  result.push(line);
+                  line = word;
+                } else line = candidate;
+              }
+              if (line) result.push(line);
+            }
+            return result;
+          }
+          const bodyStep = unit * 1.16,
+            headStep = unit * 1.34;
+          const metric = (w, title, body) => {
+            const heads = wrap(title, w - 18, 'ac-title');
+            const notes = wrap(body, w - 18, 'text-small ac-note');
+            return {
+              heads,
+              notes,
+              h: Math.ceil(17 + heads.length * headStep + notes.length * bodyStep + (notes.length ? 3 : 0)),
+            };
+          };
+          function box(x, y, w, title, body, tone = 'base', minH = 0, scope = route, interactive = false) {
+            const { heads, notes, h: height } = metric(w, title, body);
+            const h = Math.max(height, minH),
+              cx = x + w / 2,
+              cy = y + h / 2;
+            const group = element(blocks, interactive ? 'a' : 'g', { 'data-title': title, 'data-route': scope });
+            if (interactive) {
+              group.setAttribute('href', '#' + scope);
+              group.setAttribute('aria-label', 'Выделить режим «' + title + '»');
+            }
+            const base = tone === 'base';
+            const color = base ? 'var(--border)' : 'var(--' + tone + ')';
+            const fill = base ? 'var(--background)' : 'color-mix(in srgb,' + color + ' 9%,var(--background))';
+            const line = base
+              ? 'color-mix(in srgb,var(--foreground) 20%,var(--background))'
+              : 'color-mix(in srgb,' + color + ' 42%,var(--background))';
+            element(group, 'rect', {
+              x,
+              y,
+              width: w,
+              height: h,
+              rx: 10,
+              fill,
+              stroke: line,
+              'stroke-width': tone === 'orange' ? 1.45 : 1.1,
+            });
+            let baseline = cy - (height - 17) / 2 + headStep * 0.75;
+            for (const line of heads) {
+              element(group, 'text', { x: cx, y: baseline, 'text-anchor': 'middle', class: 'ac-title' }, line);
+              baseline += headStep;
+            }
+            baseline += 1.2;
+            for (const line of notes) {
+              element(
+                group,
+                'text',
+                { x: cx, y: baseline, 'text-anchor': 'middle', class: 'text-small ac-note' },
+                line,
+              );
+              baseline += bodyStep;
+            }
+            narration.push([title, ...[].concat(body)].join('. '));
+            return { x, y, w, h, cx, cy, r: x + w, b: y + h };
+          }
+          function line(d, isReturn = false, arrow = true, scope = route) {
+            const path = element(edges, 'path', {
+              d,
+              'data-route': scope,
+              class: isReturn ? 'ac-return' : 'ac-line',
+              fill: 'none',
+              'stroke-width': 1.35,
+              'stroke-linejoin': 'round',
+              'stroke-linecap': 'round',
+            });
+            if (arrow) path.setAttribute('marker-end', 'url(#ac-arrow-' + (isReturn ? 'return' : 'main') + ')');
+          }
+          function tag(x, y, t, side = 'start') {
+            element(
+              labels,
+              'text',
+              { x, y, 'data-route': route, class: 'ac-label text-small', 'text-anchor': side },
+              t,
+            );
+          }
+          function down(a, b) {
+            if (a.cx === b.cx) line('M' + a.cx + ' ' + a.b + ' V' + (b.y - 1));
+            else line('M' + a.cx + ' ' + a.b + ' V' + (a.b + 11) + ' H' + b.cx + ' V' + (b.y - 1));
+          }
+          function beside(target, side, title, body, tone = 'purple', direct = true, inset = 5) {
+            const x = side === 'L' ? inset : width - sw - inset;
+            const h = metric(sw, title, body).h;
+            const node = box(x, target.cy - h / 2, sw, title, body, tone);
+            if (direct)
+              line(
+                side === 'L'
+                  ? 'M' + node.r + ' ' + target.cy + ' H' + (target.x - 1)
+                  : 'M' + node.x + ' ' + target.cy + ' H' + (target.r + 1),
+              );
+            return node;
+          }
+          let prev = null,
+            seq = 0;
+          function main(title, body, tone = 'base', before = gap, number = true) {
+            const node = box(
+              left,
+              prev ? prev.b + before : 2,
+              core,
+              (number ? ++seq + '. ' : '') + title,
+              body,
+              tone,
+            );
+            if (prev) down(prev, node);
+            prev = node;
+            return node;
+          }
+          function split(specs, primary) {
+            const a = prev;
+            function branch(spec, x, y, w, h) {
+              const [scope, title, body, tone] = spec;
+              return box(x, y, w, title, body, tone, h, scope, scope !== edits);
+            }
+            if (small) {
+              const lane = 12;
+              let y = a.b + gap;
+              const vertical = specs.filter((_, i) => i !== primary).concat([specs[primary]]);
+              line('M' + a.cx + ' ' + a.b + ' V' + (a.b + 10) + ' H' + lane, false, false);
+              let start = a.b + 10;
+              vertical.forEach((s, i) => {
+                const node = branch(s, 29, y, width - 36, 0);
+                line(
+                  'M' + lane + ' ' + start + ' V' + node.cy,
+                  false,
+                  false,
+                  vertical
+                    .slice(i)
+                    .map((v) => v[0])
+                    .join(' '),
+                );
+                line('M' + lane + ' ' + node.cy + ' H' + (node.x - 1), false, true, s[0]);
+                y = node.b + 13;
+                start = node.cy;
+                prev = node;
+              });
+              return;
+            }
+            const n = specs.length,
+              dist = 12,
+              pad = 4;
+            const w = (width - 2 * pad - (n - 1) * dist) / n;
+            const height = Math.max(...specs.map((s) => metric(w, s[1], s[2]).h));
+            const cross = a.b + Math.max(14, a.clearance || 0);
+            const row = specs.map((s, i) => branch(s, pad + i * (w + dist), cross + 16, w, height));
+            line('M' + a.cx + ' ' + a.b + ' V' + cross, false, false);
+            row.forEach((node, i) => {
+              const dir = Math.sign(node.cx - a.cx);
+              if (dir) {
+                const neighbor = row[i - dir];
+                const begin = neighbor && Math.sign(neighbor.cx - a.cx) === dir ? neighbor.cx : a.cx;
+                const routes = dir < 0 ? specs.slice(0, i + 1) : specs.slice(i);
+                line('M' + begin + ' ' + cross + ' H' + node.cx, false, false, routes.map((s) => s[0]).join(' '));
+              }
+              line('M' + node.cx + ' ' + cross + ' V' + (node.y - 1), false, true, specs[i][0]);
+            });
+            prev = row[primary];
+          }
+          function loop(from, to, side, offset) {
+            const l = side === 'L',
+              x = l ? offset : width - offset;
+            line(
+              'M' +
+                (l ? from.x : from.r) +
+                ' ' +
+                from.cy +
+                ' H' +
+                x +
+                ' V' +
+                to.cy +
+                ' H' +
+                (l ? to.x - 1 : to.r + 1),
+              true,
+            );
+          }
+          function reviewRow() {
+            const roles = [
+              ['Требования', 'Все критерии приёмки'],
+              ['Архитектура', 'Границы и простота'],
+              ['Код', 'Ошибки и регрессии'],
+              ['Безопасность', 'Доступ и данные'],
+            ];
+            const a = prev;
+            const cols = small ? 2 : 4,
+              pad = margin + 9;
+            const w = (width - 2 * pad - 10 * (cols - 1)) / cols;
+            const h = Math.max(...roles.map((s) => metric(w, ...s).h));
+            const start = a.b + 30;
+            const row = roles.map((s, i) =>
+              box(pad + (i % cols) * (w + 10), start + Math.floor(i / cols) * (h + 9), w, ...s, 'base', h),
+            );
+            const b = box(
+              left,
+              row[3].b + 30,
+              core,
+              ++seq + '. Разбор замечаний',
+              'Сверяю выводы с требованиями, кодом и проверками',
+              'base',
+            );
+            if (small) {
+              const l = pad - 6,
+                r = width - l;
+              line('M' + mid + ' ' + a.b + ' V' + (start - 14) + ' H' + l + ' V' + row[2].cy, false, false);
+              line('M' + mid + ' ' + (start - 14) + ' H' + r + ' V' + row[3].cy, false, false);
+              for (const [i, n] of row.entries())
+                line(i % 2 ? 'M' + r + ' ' + n.cy + ' H' + (n.r + 1) : 'M' + l + ' ' + n.cy + ' H' + (n.x - 1));
+              line('M' + mid + ' ' + row[3].b + ' V' + (b.y - 1));
+            } else {
+              const y = start - 15,
+                z = row[0].b + 15;
+              line('M' + mid + ' ' + a.b + ' V' + y + ' M' + row[0].cx + ' ' + y + ' H' + row[3].cx, false, false);
+              for (const n of row) {
+                line('M' + n.cx + ' ' + y + ' V' + (n.y - 1));
+                line('M' + n.cx + ' ' + n.b + ' V' + z, false, false);
+              }
+              line('M' + row[0].cx + ' ' + z + ' H' + row[3].cx + ' M' + mid + ' ' + z + ' V' + (b.y - 1));
+            }
+            prev = b;
+          }
+          main('Запрос и ограничения', 'Что нужно получить и что нельзя менять?');
+          const choice = main('Выбор режима', 'Определяю маршрут по цели и риску.', 'blue');
+          if (!small) {
+            route = 'optional';
+            const clarify = beside(choice, 'L', 'Есть развилка?', 'Задаю вопрос и предлагаю решение.');
+            const pause = beside(choice, 'R', 'Только план', 'Показываю схему. Код не меняю.', 'orange', false);
+            choice.clearance = Math.max(clarify.b, pause.b) - choice.b + 8;
+          }
+          route = modes.slice(1).join(' ');
+          split(
+            [
+              ['answer', 'Ответ', 'Объясняю суть. Детали кода сверяю с проектом.', 'green'],
+              ['diagnosis', 'Диагностика', 'Отделяю факты от гипотез. Код не меняю.', 'green'],
+              [edits, 'Нужны правки', 'Выбираю один из трёх путей с учётом риска.', 'blue'],
+              ['publish', 'Публикация', 'По поручению сверяю и отправляю нужные изменения.', 'green'],
+            ],
+            2,
+          );
+          route = edits;
+          const project = main(
+            'Проект и исходный код',
+            ['Профиль → навык → ближайший пример', 'Проверяю ветку. Сохраняю чужие правки.'],
+            'base',
+            small ? gap : 40,
+          );
+          if (!small) {
+            beside(project, 'L', 'Общие правила', ['AGENTS.md', 'engineering-control']);
+            beside(project, 'R', 'Проекты', ['Луна-7', 'Клевер-23', 'Лис и кит']);
+          }
+          main('Объём и риск', 'Есть риск для данных, прав или API?', 'blue');
+          split(
+            [
+              ['fix', 'Быстрый фикс', ['Правка по образцу.', 'Проверяю результат и свои изменения.'], 'green'],
+              [
+                'large',
+                'Большая задача',
+                ['Несколько этапов, миграция, риск потери данных, смена прав или несовместимый API.'],
+                'blue',
+              ],
+              [
+                'develop',
+                'Разработка',
+                ['Краткий план и реализация.', 'Проверки по риску без полного SDD.'],
+                'green',
+              ],
+            ],
+            1,
+          );
+          route = 'large';
+          const spec = main(
+            'Полный SDD · до правок',
+            ['Спецификация и критерии приёмки.', 'Снимок исходной версии и старых правок.'],
+            'blue',
+            gap,
+          );
+          const plan = main('План со схемой', [
+            'Модули, поток данных, риски и проверки.',
+            'Уточняю открытые решения.',
+          ]);
+          if (!small) {
+            beside(plan, 'L', 'По ситуации', [
+              'Требования',
+              'grilling · вопросы',
+              'codebase-design',
+              'Прототип по согласию',
+            ]);
+            beside(spec, 'R', 'Риск вырос?', 'Приостанавливаю правки. Перехожу к SDD.', 'orange', false);
+          }
+          const planReview = main('Независимое ревью плана', 'Проверка сценариев, пробелов и рисков', 'blue');
+          if (!small) {
+            loop(planReview, plan, 'R', left - 8);
+            beside(planReview, 'R', 'Замечания', 'Правлю план и повторяю проверку.', 'orange', false, 19);
+          } else {
+            loop(planReview, plan, 'R', 7);
+            tag(mid + 9, plan.b + 16, 'Правки плана');
+          }
+          const approve = main('Твоё явное согласие', 'До одобрения плана код не меняю.', 'orange');
+          const work = main('Реализация и проверки', [
+            'Работаю в рамках согласованного плана.',
+            'Тесты, типы, сборка и браузер — по риску.',
+          ]);
+          if (!small) {
+            beside(
+              approve,
+              'L',
+              'harness2',
+              ['При повторе сбоя проверяю гипотезу на тех же данных.'],
+              'purple',
+              false,
+              20,
+            );
+            beside(
+              work,
+              'R',
+              'По риску',
+              ['API и интерфейс', 'Доступность', 'Скорость и миграции'],
+              'purple',
+              true,
+              20,
+            );
+          }
+          main('Независимое ревью результата', 'Общий план, изменения и результаты тестов', 'blue');
+          reviewRow();
+          const decide = main(
+            'Подтверждены проблемы?',
+            small
+              ? ['Ошибка → исправление и проверка.', 'Изменился подход → новый план и согласование.']
+              : 'Два неудачных повтора → разбор причины.',
+            'orange',
+            gap,
+            false,
+          );
+          loop(decide, work, 'L', 7);
+          loop(decide, plan, 'R', 7);
+          if (!small) {
+            const n = width - right - 36;
+            const x = 22;
+            const call = (pos, title, body) => {
+              const h = metric(n, title, body).h;
+              box(pos, decide.cy - h / 2 - 15, n, title, body, 'orange');
+            };
+            call(x, 'Есть ошибка', 'Исправляю и повторяю проверки.');
+            call(width - x - n, 'Новый подход', 'Обновляю план и получаю согласие.');
+          }
+          tag(mid + 10, decide.b + 17, small ? 'Нет' : 'Нет, проверки завершены');
+          main(
+            'Итог большой задачи',
+            ['Изменения, проверки, ограничения и уроки.', 'Сохраняю контекст для продолжения.'],
+            'green',
+            32,
+          );
+          sample.remove();
+          surface.setAttribute('height', Math.ceil(prev.b + 3));
+          description.textContent = narration.join('. ');
+          applyMode();
+        }
+        pick.addEventListener('change', () => {
+          location.hash = pick.value;
+        });
+        window.addEventListener('hashchange', applyMode);
+        new ResizeObserver(() => {
+          if (Math.floor(host.getBoundingClientRect().width) !== lastWidth) draw();
+        }).observe(host);
+        document.fonts.ready.then(draw);
+      })();
+    </script>
+  </body>
+</html>
